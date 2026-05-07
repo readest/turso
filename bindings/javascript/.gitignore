@@ -210,3 +210,4 @@ __screenshots__
 
 # This package is managed with yarn; npm would create a competing lockfile.
 package-lock.json
+packages/wasm/worker-source.ts
