@@ -21,7 +21,7 @@ use crate::{
 
 pub mod backing_btree;
 pub mod backing_store;
-#[cfg(all(feature = "fts", not(target_family = "wasm")))]
+#[cfg(fts_enabled)]
 pub mod fts;
 pub mod toy_vector_sparse_ivf;
 
@@ -145,17 +145,17 @@ pub enum IndexMethodSnapshotIdentity {
 pub(crate) enum IndexMethodYieldPoint {
     BeforePrepareStatement = 0,
     AfterPrepareStatement = 1,
-    #[cfg(all(feature = "fts", not(target_family = "wasm")))]
+    #[cfg(fts_enabled)]
     FtsOptimizeFlushStaged = 2,
-    #[cfg(all(feature = "fts", not(target_family = "wasm")))]
+    #[cfg(fts_enabled)]
     FtsOptimizeClaimStaged = 3,
-    #[cfg(all(feature = "fts", not(target_family = "wasm")))]
+    #[cfg(fts_enabled)]
     FtsOptimizeMergeStaged = 4,
-    #[cfg(all(feature = "fts", not(target_family = "wasm")))]
+    #[cfg(fts_enabled)]
     FtsStatementFlushStaged = 5,
-    #[cfg(all(feature = "fts", not(target_family = "wasm")))]
+    #[cfg(fts_enabled)]
     FtsAutoMergeClaimStaged = 6,
-    #[cfg(all(feature = "fts", not(target_family = "wasm")))]
+    #[cfg(fts_enabled)]
     FtsAutoMergeStaged = 7,
 }
 

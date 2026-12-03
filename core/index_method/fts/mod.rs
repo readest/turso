@@ -160,6 +160,16 @@ const FTS_MAX_CACHED_SEARCHERS: usize = 4;
 /// storage I/O.
 const FTS_MAX_RETAINED_CACHE_BYTES: usize = 192 * 1024 * 1024;
 
+/// Settings for every FTS index this module creates, builds or merges.
+/// Browsers can't start Tantivy's doc store compressor thread: emnapi's
+/// `pthread_create` deadlocks from inside a thread-pool worker.
+fn index_settings() -> IndexSettings {
+    IndexSettings {
+        docstore_compress_dedicated_thread: !cfg!(target_family = "wasm"),
+        ..IndexSettings::default()
+    }
+}
+
 #[cfg(feature = "test_helper")]
 crate::thread::thread_local! {
     static FTS_RETAINED_CACHE_BYTES_OVERRIDE: core::cell::Cell<Option<usize>> =
@@ -568,7 +578,7 @@ impl FtsShared {
         let index = Index::create(
             RamDirectory::create(),
             schema.clone(),
-            IndexSettings::default(),
+            index_settings(),
         )
         .map_err(|e| LimboError::InternalError(format!("FTS scratch index: {e}")))?;
         *scratch = Some(index.clone());
@@ -1980,7 +1990,7 @@ impl FtsCursor {
         let index = Index::create(
             build_dir.clone(),
             self.schema.clone(),
-            IndexSettings::default(),
+            index_settings(),
         )
         .map_err(|e| build_dir.write_error(e, "FTS build index"))?;
         // The segment writer pulls tokenizers off `segment.index()`, so the
@@ -2163,7 +2173,7 @@ impl FtsCursor {
         let merged = if live_total > 0 {
             let merged_index = tantivy::indexer::merge_filtered_segments(
                 &input_segments,
-                IndexSettings::default(),
+                index_settings(),
                 vec![None; input_segments.len()],
                 build_dir.clone(),
             )

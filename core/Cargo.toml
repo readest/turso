@@ -57,6 +57,7 @@ test_helper = []
 bench = []
 nanosecond-bench = ["bench"]
 fts = ["dep:tantivy", "dep:serde_json", "dep:crc32fast"]
+wasm-fts = ["fts"]
 codspeed = ["bench"]
 optimizer_params = ["serde", "dep:serde_json"]
 stacker = ["dep:stacker"]
@@ -86,6 +87,11 @@ libc = { version = "0.2.172" }
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
 libloading = "0.8.6"
 tantivy = { version = "0.26.2", optional = true }
+crc32fast = { version = "1", optional = true }
+
+# FTS in browser builds (`wasm-fts`): no mmap or filesystem lock support there.
+[target.'cfg(target_family = "wasm")'.dependencies]
+tantivy = { version = "0.26.2", optional = true, default-features = false, features = ["lz4-compression"] }
 crc32fast = { version = "1", optional = true }
 
 [dependencies]

@@ -36,7 +36,7 @@
 
 use rustc_hash::{FxHashMap as HashMap, FxHashSet as HashSet};
 use std::collections::BTreeSet;
-use tantivy::{index::SegmentId, schema::Schema, Index, IndexMeta, IndexSettings};
+use tantivy::{index::SegmentId, schema::Schema, Index, IndexMeta};
 
 use crate::sync::Arc;
 use crate::{LimboError, Result};
@@ -537,7 +537,7 @@ pub(super) fn synthesize_meta_json(
         })
         .collect();
     let meta = IndexMeta {
-        index_settings: IndexSettings::default(),
+        index_settings: super::index_settings(),
         segments: metas,
         schema: schema.clone(),
         opstamp: 0,

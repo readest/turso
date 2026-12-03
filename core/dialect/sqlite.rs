@@ -23,7 +23,7 @@ pub const SQLITE_VERSION: &str = "3.50.4";
 /// Integer form of [`SQLITE_VERSION`] used by `sqlite3_libversion_number()`.
 pub const SQLITE_VERSION_NUMBER: i32 = 3_050_004;
 
-#[cfg(all(feature = "fts", not(target_family = "wasm")))]
+#[cfg(fts_enabled)]
 use crate::function::FtsFunc;
 #[cfg(feature = "json")]
 use crate::function::JsonFunc;
@@ -508,11 +508,11 @@ pub fn resolve_builtin_function(name: &str, arg_count: usize) -> crate::Result<O
         "vector_concat" => Ok(Some(Func::Vector(VectorFunc::VectorConcat))),
         "vector_slice" => Ok(Some(Func::Vector(VectorFunc::VectorSlice))),
         // FTS functions
-        #[cfg(all(feature = "fts", not(target_family = "wasm")))]
+        #[cfg(fts_enabled)]
         "fts_score" => Ok(Some(Func::Fts(FtsFunc::Score))),
-        #[cfg(all(feature = "fts", not(target_family = "wasm")))]
+        #[cfg(fts_enabled)]
         "fts_match" => Ok(Some(Func::Fts(FtsFunc::Match))),
-        #[cfg(all(feature = "fts", not(target_family = "wasm")))]
+        #[cfg(fts_enabled)]
         "fts_highlight" => Ok(Some(Func::Fts(FtsFunc::Highlight))),
         // Test type functions (for custom type system testing)
         "test_uint_encode" => Ok(Some(Func::Scalar(ScalarFunc::TestUintEncode))),

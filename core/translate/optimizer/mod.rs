@@ -744,7 +744,7 @@ fn optimize_recursive_cte_query_with_cache(
     }
 }
 
-#[cfg(all(feature = "fts", not(target_family = "wasm")))]
+#[cfg(fts_enabled)]
 /// Transform MATCH expressions to fts_match() function calls.
 fn transform_match_to_fts_match(
     where_clause: &mut [WhereTerm],
@@ -1083,7 +1083,7 @@ fn find_select_plan_form(
 
     // A rewrite can move MATCH terms out of a subquery, so do this after the
     // query form has been chosen.
-    #[cfg(all(feature = "fts", not(target_family = "wasm")))]
+    #[cfg(fts_enabled)]
     transform_match_to_fts_match(&mut plan.where_clause, resolver, &plan.table_references)?;
 
     // EXISTS only needs one row. Add LIMIT 1 to subqueries left after the
@@ -1277,7 +1277,7 @@ fn optimize_delete_plan(plan: &mut DeletePlan, resolver: &Resolver) -> Result<()
     let schema = resolver.schema();
     let available_indexes =
         AvailableIndexes::for_table_references(resolver, &plan.table_references);
-    #[cfg(all(feature = "fts", not(target_family = "wasm")))]
+    #[cfg(fts_enabled)]
     transform_match_to_fts_match(&mut plan.where_clause, resolver, &plan.table_references)?;
 
     rewrite_or_terms(&mut plan.where_clause, &available_indexes)?;
@@ -1326,7 +1326,7 @@ fn optimize_update_plan(
         vec![plan.target_table.clone()],
         plan.from_tables.outer_query_refs().to_vec(),
     );
-    #[cfg(all(feature = "fts", not(target_family = "wasm")))]
+    #[cfg(fts_enabled)]
     transform_match_to_fts_match(&mut plan.where_clause, resolver, &target_tables)?;
     let available_indexes = AvailableIndexes::for_table_references(resolver, &target_tables);
     rewrite_or_terms(&mut plan.where_clause, &available_indexes)?;
