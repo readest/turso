@@ -40,7 +40,10 @@ const PACKAGE_CONFIG = {
       "@readest/turso-database-wasm-common",
     ],
   },
-  native: {}, // rename only, no version bump, no dep pinning
+  // Not published, but in the workspace: pin its common dep so yarn resolves
+  // the local copy. On a stable base, "^0.8.4" doesn't match the prerelease
+  // "0.8.4-readest.0".
+  native: { pinDeps: ["@readest/turso-database-common"] },
 };
 
 // File extensions we walk for global string replacement.
